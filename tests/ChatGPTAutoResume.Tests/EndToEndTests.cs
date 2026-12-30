@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
 using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Threading;
@@ -16,6 +15,10 @@ namespace ChatGPTAutoResume.Tests
     [Trait("Category", "E2E")]
     public sealed class EndToEndTests
     {
+        /// <summary>日本語表示の実物で、見出しの下に出る文章。</summary>
+        private const string LimitDetail =
+            "アップグレードやクレジットの追加で、今すぐ利用枠を増やせます。または、新しい即時チャットを始めて、使用量がリセットされるまでご利用ください。";
+
         private readonly ITestOutputHelper _output;
 
         public EndToEndTests(ITestOutputHelper output) => _output = output;
@@ -31,6 +34,16 @@ namespace ChatGPTAutoResume.Tests
             Assert.True(snapshot.LimitIsLatest);
             Assert.Equal("トランジスタの説明の途中で", snapshot.Conversation.Last());
             Assert.Equal(41, snapshot.Conversation.Count);
+        });
+
+        [E2EFact]
+        public void 日本語の上限の表示を読み取る() => Run((fake, window) =>
+        {
+            fake.Do("limit", "利用上限に達したため、5:52まで利用できません\n" + LimitDetail);
+            var snapshot = Read(window);
+
+            Assert.Equal("利用上限に達したため、5:52まで利用できません", snapshot.Limit);
+            Assert.Equal(string.Empty, snapshot.Draft);
         });
 
         [E2EFact]
@@ -165,7 +178,7 @@ namespace ChatGPTAutoResume.Tests
                 Assert.True(WaitUntil(() => Log(form!).Contains("監視中です"), 60), Log(form!));
 
                 var reset = DateTime.Now.AddMinutes(2);
-                fake.Do("limit", $"You've hit your usage limit. |Upgrade your plan| or try again at {reset.ToString("h:mm tt", CultureInfo.InvariantCulture)}.");
+                fake.Do("limit", $"利用上限に達したため、{reset:H:mm}まで利用できません\n{LimitDetail}");
                 Assert.True(WaitUntil(() => Log(form!).Contains("上限を検出しました"), 60), Log(form!));
                 Assert.Empty(fake.Sent);
 

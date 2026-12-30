@@ -25,6 +25,9 @@ namespace ChatGPTAutoResume.Tests
         [InlineData("制限に達しました。2時間15分後に再試行してください。", "2026-12-31 22:15")]
         [InlineData("上限に達しました。23時5分にリセットされます。", "2026-12-31 23:05")]
         [InlineData("上限に達しました。2027年1月3日 0:30 以降に使えます。", "2027-01-03 00:30")]
+        [InlineData("利用上限に達したため、23:52まで利用できません", "2026-12-31 23:52")]
+        [InlineData("利用上限に達したため、0:52まで利用できません", "2027-01-01 00:52")]
+        [InlineData("利用上限に達したため、1月3日 5:52まで利用できません", "2027-01-03 05:52")]
         [InlineData("使用制限に達しました。午後9:10 以降にもう一度お試しください。", "2026-12-31 21:10")]
         [InlineData("今週の利用上限に達しました。次回リセットは1月3日です。", "2027-01-04 00:00")]
         public void 回復時刻を読み取る(string text, string expected)
@@ -39,6 +42,7 @@ namespace ChatGPTAutoResume.Tests
         [InlineData("5時間の上限に達しました。")]
         [InlineData("ChatGPT の利用上限に達しました")]
         [InlineData("使用量を使い切りました。")]
+        [InlineData("利用上限に達したため、現在は利用できません")]
         public void 時刻のない上限は時刻なしとして扱う(string text)
         {
             Assert.True(LimitText.IsLimit(text));
@@ -50,6 +54,8 @@ namespace ChatGPTAutoResume.Tests
         [InlineData("The limit of f(x) as x approaches 0 is 1.")]
         [InlineData("When you have reached your credit limit, the card is declined at 9:00 PM.")]
         [InlineData("上限に達した場合の処理を書きます。")]
+        [InlineData("利用上限に達したため、9:00に処理を止めました。")]
+        [InlineData("バッファの上限に達したため、データを書き込みできません。")]
         [InlineData("「使用制限に達しました」と表示されたら、9:00まで待ちます。")]
         public void 普通の文章は上限とみなさない(string text) => Assert.False(LimitText.IsLimit(text));
 
