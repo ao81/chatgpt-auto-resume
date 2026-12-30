@@ -76,6 +76,7 @@ Get-FileHash ChatGPTAutoResume.zip -Algorithm SHA256
 | 回復時刻の読み取り、待機、二重送信の防止 | 自動テストで確認 |
 | Windows上での読み取り、貼り付け、送信 | 模擬のChatGPTアプリを使った自動テストで確認 |
 | 本物のChatGPTアプリの入力欄と文章の構造 | 2026年12月に確認（日本語表示、Workモード） |
+| 本物のChatGPTアプリに出る上限の文章 | 日本語表示の1種類を確認し、自動テストに追加 |
 | 本物のChatGPTアプリで上限に達してから再開するまで | **未確認** |
 
 上限の表示を検出できなかった場合は、表示された文章を [Issues](https://github.com/ao81/chatgpt-auto-resume/issues) で知らせてください。
