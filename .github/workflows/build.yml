@@ -1,0 +1,74 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: アプリをビルド
+        run: dotnet build tests/ChatGPTAutoResume.Tests -c Release
+
+      - name: 模擬アプリを作成
+        working-directory: tests/fake-chatgpt
+        run: |
+          npm ci --ignore-scripts
+          node node_modules/electron/install.js
+          npm run dist
+
+      - name: テスト
+        env:
+          FAKE_CHATGPT_EXE: ${{ github.workspace }}\tests\fake-chatgpt\dist\ChatGPT.exe
+        run: dotnet test tests/ChatGPTAutoResume.Tests -c Release --no-build --logger "console;verbosity=detailed" --logger "trx" --results-directory artifacts/tests
+
+      - name: 配布ファイルを作成
+        run: |
+          $dir = 'artifacts/ChatGPTAutoResume'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item src/ChatGPTAutoResume/bin/Release/net48/ChatGPTAutoResume.exe, README.md $dir
+          Compress-Archive $dir artifacts/ChatGPTAutoResume.zip
+          $hash = (Get-FileHash artifacts/ChatGPTAutoResume.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  ChatGPTAutoResume.zip" | Set-Content artifacts/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ChatGPTAutoResume
+          path: |
+            artifacts/ChatGPTAutoResume.zip
+            artifacts/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-results
+          path: artifacts/tests
+          if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ChatGPTAutoResume
+          path: artifacts
+
+      - name: リリースを公開
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifacts/ChatGPTAutoResume.zip artifacts/SHA256SUMS.txt --verify-tag --title "ChatGPT Auto Resume $GITHUB_REF_NAME" --notes-file docs/releases/"$GITHUB_REF_NAME".md
