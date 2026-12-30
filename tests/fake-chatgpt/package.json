@@ -1,0 +1,21 @@
+{
+  "name": "fake-chatgpt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "E2Eテスト用の模擬ChatGPTアプリ",
+  "main": "main.js",
+  "scripts": {
+    "dist": "node dist.js"
+  },
+  "dependencies": {
+    "prosemirror-commands": "1.7.1",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.26.0",
+    "prosemirror-schema-basic": "1.2.4",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-view": "1.46.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.3"
+  }
+}
