@@ -52,6 +52,7 @@ namespace ChatGPTAutoResume
             layout.Controls.Add(new Label { Text = "記録", AutoSize = true });
             layout.Controls.Add(_log);
             Controls.Add(layout);
+            ActiveControl = _check; // 起動直後のキー入力で、送る文章を上書きしないため
 
             _useTime.CheckedChanged += (_, _) => _time.Enabled = _useTime.Checked;
             _check.Click += (_, _) => RunWorker(app => CheckScreen(app));
