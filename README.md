@@ -14,18 +14,18 @@ ChatGPTのWindowsアプリが使用量の上限で止まったとき、回復を
 
 ## 使い方
 
-1. [Releases](https://github.com/ao81/chatgpt-auto-resume/releases/latest) から `ChatGPTAutoResume.zip` をダウンロードし、展開します。
+1. [Releases](https://github.com/ao81/chatgpt-auto-resume/releases/latest) から `ChatGPTAutoResume.exe` をダウンロードします。
 2. ChatGPTアプリで、続けたいチャットを開きます。入力欄は空にしておきます。
 3. `ChatGPTAutoResume.exe` を起動し、「画面を確認」を押します。何も送りません。
 4. 記録に「入力欄 ○」と出て、「会話の文章」が1個以上なら「開始」を押します。
 
 「これは案内文ですか？」と聞かれることがあります。何も入力していないときに薄く表示される文章なら「はい」、自分で書いた文章なら「いいえ」を選んでください。
 
-署名のない個人製作のアプリなので、初回の起動時にWindowsの警告が出ることがあります。
+署名のない個人製作のアプリなので、ダウンロード時や初回の起動時に、ブラウザやWindowsの警告が出ることがあります。
 ダウンロードしたファイルが公開したものと同じかは、`SHA256SUMS.txt` の値と次の結果を比べると確認できます。
 
 ```powershell
-Get-FileHash ChatGPTAutoResume.zip -Algorithm SHA256
+Get-FileHash ChatGPTAutoResume.exe -Algorithm SHA256
 ```
 
 ### 時刻を自分で指定する
