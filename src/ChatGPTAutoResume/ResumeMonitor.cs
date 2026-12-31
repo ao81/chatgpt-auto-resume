@@ -54,17 +54,19 @@ namespace ChatGPTAutoResume
         private readonly IChatApp _app;
         private readonly string _message;
         private readonly Action<string> _log;
+        private readonly TimeSpan _margin;
         private readonly HashSet<string> _handled = new HashSet<string>();
         private IReadOnlyList<string> _marks = Array.Empty<string>();
         private string? _limit;
         private string? _lastLog;
         private bool _manual;
 
-        public ResumeMonitor(IChatApp app, string message, Action<string> log)
+        public ResumeMonitor(IChatApp app, string message, Action<string> log, TimeSpan? margin = null)
         {
             _app = app;
             _message = message;
             _log = log;
+            _margin = margin ?? Margin;
         }
 
         /// <summary>送信する時刻。上限を検出していなければ null。</summary>
@@ -153,7 +155,7 @@ namespace ChatGPTAutoResume
 
             _limit = snapshot.Limit;
             _marks = snapshot.Marks;
-            Due = reset + Margin ?? now + UnknownWait;
+            Due = reset + _margin ?? now + UnknownWait;
             Log(reset == null
                 ? $"上限を検出しました。回復時刻の表示がないため、5時間後の {Due:M/d HH:mm} に再開します。"
                 : $"上限を検出しました。{Due:M/d HH:mm} に再開します。");

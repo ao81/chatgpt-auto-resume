@@ -7,7 +7,14 @@ namespace ChatGPTAutoResume
 {
     internal sealed class MainForm : Form
     {
-        private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(10);
+        /// <summary>「1」にすると待ち時間を短くする環境変数。通しテストだけで使う。</summary>
+        internal const string ShortWaitVariable = "CHATGPT_AUTO_RESUME_SHORT_WAIT";
+
+        /// <summary>待ち時間を短くしたときに、回復時刻から余分に待つ時間。</summary>
+        internal static readonly TimeSpan ShortMargin = TimeSpan.FromSeconds(2);
+
+        private static readonly bool ShortWait = Environment.GetEnvironmentVariable(ShortWaitVariable) == "1";
+        private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(ShortWait ? 1 : 10);
 
         private readonly Settings _settings;
         private readonly TextBox _message = new TextBox { Name = "MessageBox", Multiline = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill };
@@ -112,7 +119,7 @@ namespace ChatGPTAutoResume
         private void Monitor(ChatWindow app, string message, DateTime? at)
         {
             var stop = _stopSignal!;
-            var monitor = new ResumeMonitor(app, message, Log);
+            var monitor = new ResumeMonitor(app, message, Log, ShortWait ? ShortMargin : null);
             CheckScreen(app);
             if (stop.WaitOne(0) || (at != null && !monitor.Schedule(at.Value)))
             {
