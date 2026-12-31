@@ -14,18 +14,18 @@ ChatGPTのWindowsアプリが使用量の上限で止まったとき、回復を
 
 ## 使い方
 
-1. [Releases](https://github.com/ao81/chatgpt-auto-resume/releases/latest) から `ChatGPTAutoResume.zip` をダウンロードし、展開します。
+1. [Releases](https://github.com/ao81/chatgpt-auto-resume/releases/latest) から `ChatGPTAutoResume.exe` をダウンロードします。
 2. ChatGPTアプリで、続けたいチャットを開きます。入力欄は空にしておきます。
 3. `ChatGPTAutoResume.exe` を起動し、「画面を確認」を押します。何も送りません。
 4. 記録に「入力欄 ○」と出て、「会話の文章」が1個以上なら「開始」を押します。
 
 「これは案内文ですか？」と聞かれることがあります。何も入力していないときに薄く表示される文章なら「はい」、自分で書いた文章なら「いいえ」を選んでください。
 
-署名のない個人製作のアプリなので、初回の起動時にWindowsの警告が出ることがあります。
+署名のない個人製作のアプリなので、ダウンロード時や初回の起動時に、ブラウザやWindowsの警告が出ることがあります。
 ダウンロードしたファイルが公開したものと同じかは、`SHA256SUMS.txt` の値と次の結果を比べると確認できます。
 
 ```powershell
-Get-FileHash ChatGPTAutoResume.zip -Algorithm SHA256
+Get-FileHash ChatGPTAutoResume.exe -Algorithm SHA256
 ```
 
 ### 時刻を自分で指定する
@@ -76,6 +76,7 @@ Get-FileHash ChatGPTAutoResume.zip -Algorithm SHA256
 | 回復時刻の読み取り、待機、二重送信の防止 | 自動テストで確認 |
 | Windows上での読み取り、貼り付け、送信 | 模擬のChatGPTアプリを使った自動テストで確認 |
 | 本物のChatGPTアプリの入力欄と文章の構造 | 2026年12月に確認（日本語表示、Workモード） |
+| 本物のChatGPTアプリに出る上限の文章 | 日本語表示の1種類を確認し、自動テストに追加 |
 | 本物のChatGPTアプリで上限に達してから再開するまで | **未確認** |
 
 上限の表示を検出できなかった場合は、表示された文章を [Issues](https://github.com/ao81/chatgpt-auto-resume/issues) で知らせてください。

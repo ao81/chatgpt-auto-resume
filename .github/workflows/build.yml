@@ -33,18 +33,16 @@ jobs:
 
       - name: 配布ファイルを作成
         run: |
-          $dir = 'artifacts/ChatGPTAutoResume'
-          New-Item -ItemType Directory -Force $dir | Out-Null
-          Copy-Item src/ChatGPTAutoResume/bin/Release/net48/ChatGPTAutoResume.exe, README.md $dir
-          Compress-Archive $dir artifacts/ChatGPTAutoResume.zip
-          $hash = (Get-FileHash artifacts/ChatGPTAutoResume.zip -Algorithm SHA256).Hash.ToLower()
-          "$hash  ChatGPTAutoResume.zip" | Set-Content artifacts/SHA256SUMS.txt
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Copy-Item src/ChatGPTAutoResume/bin/Release/net48/ChatGPTAutoResume.exe artifacts
+          $hash = (Get-FileHash artifacts/ChatGPTAutoResume.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  ChatGPTAutoResume.exe" | Set-Content artifacts/SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v7
         with:
           name: ChatGPTAutoResume
           path: |
-            artifacts/ChatGPTAutoResume.zip
+            artifacts/ChatGPTAutoResume.exe
             artifacts/SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v7
@@ -71,4 +69,13 @@ jobs:
       - name: リリースを公開
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" artifacts/ChatGPTAutoResume.zip artifacts/SHA256SUMS.txt --verify-tag --title "ChatGPT Auto Resume $GITHUB_REF_NAME" --notes-file docs/releases/"$GITHUB_REF_NAME".md
+        run: |
+          files=(artifacts/ChatGPTAutoResume.exe artifacts/SHA256SUMS.txt)
+          options=(--verify-tag --title "ChatGPT Auto Resume $GITHUB_REF_NAME" --notes-file "docs/releases/$GITHUB_REF_NAME.md")
+          # 同じタグを付け直した場合は、公開済みのリリースを更新する。
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+            gh release edit "$GITHUB_REF_NAME" "${options[@]}"
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" "${options[@]}"
+          fi

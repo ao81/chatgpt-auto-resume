@@ -72,13 +72,20 @@ const fake = {
   limit: (text) => {
     banner.hidden = !text;
     // 「|」の位置でリンクを挟み、文章が複数の部品に分かれる場合を再現する。
-    const [before, link, after] = (text || '').split('|');
+    // 改行の後ろは、日本語表示の実物と同じく見出しの下に別の段落で出す。
+    const [heading, detail] = (text || '').split('\n');
+    const [before, link, after] = heading.split('|');
     banner.replaceChildren(before);
     if (link) {
       const anchor = document.createElement('a');
       anchor.href = '#';
       anchor.textContent = link;
       banner.append(anchor, after);
+    }
+    if (detail) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = detail;
+      banner.append(paragraph);
     }
   },
 };
