@@ -167,7 +167,9 @@ namespace ChatGPTAutoResume.Tests
         [E2EFact]
         public void 配布するアプリが上限の検出から送信まで行う() => Run((fake, _) =>
         {
-            using var app = Process.Start(typeof(ResumeMonitor).Assembly.Location)!;
+            var start = new ProcessStartInfo(typeof(ResumeMonitor).Assembly.Location) { UseShellExecute = false };
+            start.EnvironmentVariables[MainForm.ShortWaitVariable] = "1";
+            using var app = Process.Start(start)!;
             try
             {
                 app.WaitForInputIdle();
@@ -177,16 +179,18 @@ namespace ChatGPTAutoResume.Tests
                 Find(form!, "StartButton").Invoke();
                 Assert.True(WaitUntil(() => Log(form!).Contains("監視中です"), 60), Log(form!));
 
-                var reset = DateTime.Now.AddMinutes(2);
+                // 表示は分単位なので、検出にかかる時間を見込み、15秒以上先で最も近い「0秒」を回復時刻にする。
+                var reset = DateTime.Now.AddSeconds(75);
+                reset = reset.AddTicks(-(reset.Ticks % TimeSpan.TicksPerMinute));
                 fake.Do("limit", $"利用上限に達したため、{reset:H:mm}まで利用できません\n{LimitDetail}");
                 Assert.True(WaitUntil(() => Log(form!).Contains("上限を検出しました"), 60), Log(form!));
                 Assert.Empty(fake.Sent);
 
-                Assert.True(WaitUntil(() => Log(form!).Contains("続きの依頼を送りました"), 360), Log(form!));
-                Assert.True(DateTime.Now >= reset.AddSeconds(-reset.Second) + ResumeMonitor.Margin);
+                Assert.True(WaitUntil(() => Log(form!).Contains("続きの依頼を送りました"), 150), Log(form!));
+                Assert.True(DateTime.Now >= reset + MainForm.ShortMargin);
 
                 // 上限の表示が残っていても、もう一度送らない。
-                Thread.Sleep(25000);
+                Thread.Sleep(5000);
                 Assert.Equal(new[] { Settings.DefaultMessage }, fake.Sent);
 
                 Find(form!, "StopButton").Invoke();
@@ -209,10 +213,11 @@ namespace ChatGPTAutoResume.Tests
             return snapshot!;
         }
 
-        /// <summary>操作直後の待ち時間を含めて、送信を1回試みる。</summary>
+        /// <summary>画面の更新と、直前のテストのキー入力から3秒たつのを待って、送信を1回試みる。</summary>
         private SendStatus Send(ChatWindow window, IReadOnlyList<string> marks)
         {
-            Thread.Sleep(4000);
+            Thread.Sleep(1000);
+            Assert.True(WaitUntil(() => NativeMethods.GetIdleTime() >= TimeSpan.FromSeconds(3.5), 30));
             var result = window.Send(Settings.DefaultMessage, marks);
             _output.WriteLine($"{result.Status}: {result.Detail}");
             return result.Status;
